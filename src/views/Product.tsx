@@ -1,13 +1,14 @@
-import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
-import { ProductCard } from '../components/ProductCard.tsx'
-import { StillLife } from '../components/StillLife.tsx'
-import { useCart } from '../context/CartContext.tsx'
-import { products, getProduct } from '../data/products.ts'
-import { formatMoney } from '../lib/pricing.ts'
+'use client'
 
-export function ProductPage() {
-  const { slug = '' } = useParams()
+import { useState } from 'react'
+import Link from 'next/link'
+import { ProductCard } from '../components/ProductCard'
+import { StillLife } from '../components/StillLife'
+import { useCart } from '../context/CartContext'
+import { products, getProduct } from '../data/products'
+import { formatMoney } from '../lib/pricing'
+
+export function ProductPage({ slug }: { slug: string }) {
   const product = getProduct(slug)
   const { add } = useCart()
   const [quantity, setQuantity] = useState(1)
@@ -17,7 +18,7 @@ export function ProductPage() {
     return (
       <section className="band narrow">
         <h1>That object is not in the shop.</h1>
-        <Link className="button" to="/shop">
+        <Link className="button" href="/shop">
           Back to the shop
         </Link>
       </section>

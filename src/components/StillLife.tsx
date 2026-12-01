@@ -1,4 +1,4 @@
-import type { Category, Palette } from '../types.ts'
+import type { Category, Palette } from '../types'
 
 export function StillLife({
   category,

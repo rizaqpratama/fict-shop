@@ -1,5 +1,5 @@
-import { findPromo } from '../data/promos.ts'
-import type { PriceQuote } from '../types.ts'
+import { findPromo } from '../data/promos'
+import type { PriceQuote } from '../types'
 
 const SHIPPING_CENTS = 800
 const FREE_SHIPPING_AT = 150

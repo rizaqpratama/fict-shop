@@ -1,5 +1,5 @@
-import { formatMoney } from '../lib/pricing.ts'
-import type { PriceQuote } from '../types.ts'
+import { formatMoney } from '../lib/pricing'
+import type { PriceQuote } from '../types'
 
 export function OrderSummary({ quote }: { quote: PriceQuote }) {
   return (

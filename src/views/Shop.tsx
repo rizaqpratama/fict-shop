@@ -1,14 +1,17 @@
-import { Link, useSearchParams } from 'react-router-dom'
-import { ProductCard } from '../components/ProductCard.tsx'
-import { categories, products } from '../data/products.ts'
-import type { Category } from '../types.ts'
+'use client'
+
+import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
+import { ProductCard } from '../components/ProductCard'
+import { categories, products } from '../data/products'
+import type { Category } from '../types'
 
 function isCategory(value: string | null): value is Category {
   return categories.some((category) => category === value)
 }
 
 export function ShopPage() {
-  const [params] = useSearchParams()
+  const params = useSearchParams()
   const requested = params.get('category')
   const category = isCategory(requested) ? requested : null
   const visible = category
@@ -22,13 +25,13 @@ export function ShopPage() {
         <p>{visible.length} objects</p>
       </div>
       <div className="filters" role="navigation" aria-label="Categories">
-        <Link to="/shop" aria-current={category ? undefined : 'page'}>
+        <Link href="/shop" aria-current={category ? undefined : 'page'}>
           All
         </Link>
         {categories.map((item) => (
           <Link
             key={item}
-            to={`/shop?category=${item}`}
+            href={`/shop?category=${item}`}
             aria-current={category === item ? 'page' : undefined}
           >
             {item}

@@ -1,6 +1,6 @@
-import { Link } from 'react-router-dom'
-import { ProductCard } from '../components/ProductCard.tsx'
-import { categories, getFeatured } from '../data/products.ts'
+import Link from 'next/link'
+import { ProductCard } from '../components/ProductCard'
+import { categories, getFeatured } from '../data/products'
 
 export function HomePage() {
   const featured = getFeatured()
@@ -15,14 +15,14 @@ export function HomePage() {
             Stillroom is a fictional shop of ceramics, cloth, lamps, and small
             desk objects, packed by hand and sent from Port Merrow.
           </p>
-          <Link className="button" to="/shop">
+          <Link className="button" href="/shop">
             Browse the shop
           </Link>
         </div>
         <ul className="category-index">
           {categories.map((category) => (
             <li key={category}>
-              <Link to={`/shop?category=${category}`}>{category}</Link>
+              <Link href={`/shop?category=${category}`}>{category}</Link>
             </li>
           ))}
         </ul>
@@ -31,7 +31,7 @@ export function HomePage() {
       <section className="band">
         <div className="section-head">
           <h2>In the room</h2>
-          <Link to="/shop">All objects</Link>
+          <Link href="/shop">All objects</Link>
         </div>
         <div className="grid">
           {featured.map((product) => (

@@ -1,5 +1,7 @@
-import { Link } from 'react-router-dom'
-import { useCart } from '../context/CartContext.tsx'
+'use client'
+
+import Link from 'next/link'
+import { useCart } from '../context/CartContext'
 
 export function Header() {
   const { count } = useCart()
@@ -7,12 +9,12 @@ export function Header() {
 
   return (
     <header className="site-header">
-      <Link to="/" className="wordmark">
+      <Link href="/" className="wordmark">
         Stillroom
       </Link>
       <nav className="nav" aria-label="Shop">
-        <Link to="/shop">Shop</Link>
-        <Link to="/cart" aria-label={`Cart, ${label}`}>
+        <Link href="/shop">Shop</Link>
+        <Link href="/cart" aria-label={`Cart, ${label}`}>
           Cart <span className="cart-count">{count}</span>
         </Link>
       </nav>

@@ -1,4 +1,4 @@
-import type { Promo } from '../types.ts'
+import type { Promo } from '../types'
 
 export const promos: Promo[] = [
   { code: 'STILL10', type: 'percent', percent: 10 },

@@ -1,10 +1,10 @@
+'use client'
+
 import { useRef, useState, type FormEvent } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
-import { OrderSummary } from '../components/OrderSummary.tsx'
-import { PromoField } from '../components/PromoField.tsx'
-import { useCart } from '../context/CartContext.tsx'
-import { createOrderId, saveOrder } from '../lib/orders.ts'
-import type { Order } from '../types.ts'
+import { redirect, useRouter } from 'next/navigation'
+import { OrderSummary } from '../components/OrderSummary'
+import { PromoField } from '../components/PromoField'
+import { useCart } from '../context/CartContext'
 
 type FormState = {
   name: string
@@ -59,50 +59,63 @@ function formIsValid(form: FormState): boolean {
 }
 
 export function CheckoutPage() {
-  const { items, quote, clear } = useCart()
-  const navigate = useNavigate()
+  const { items, quote, promoCode, clear } = useCart()
+  const router = useRouter()
   const placed = useRef(false)
   const [form, setForm] = useState<FormState>(emptyForm)
+  const [error, setError] = useState<string | null>(null)
+  const [pending, setPending] = useState(false)
 
   if (items.length === 0 && !placed.current) {
-    return <Navigate to="/cart" replace />
+    redirect('/cart')
   }
 
   function update(field: keyof FormState, value: string) {
     setForm((current) => ({ ...current, [field]: value }))
   }
 
-  function placeOrder(event: FormEvent) {
+  async function placeOrder(event: FormEvent) {
     event.preventDefault()
-    if (!formIsValid(form) || items.length === 0) return
+    if (!formIsValid(form) || items.length === 0 || pending) return
+    setPending(true)
+    setError(null)
 
-    const order: Order = {
-      id: createOrderId(),
-      name: form.name.trim(),
-      email: form.email.trim(),
-      address: form.address.trim(),
-      city: form.city.trim(),
-      postalCode: form.postalCode.trim(),
-      items: items.map((item) => ({
-        slug: item.slug,
-        name: item.product.name,
-        price: item.product.price,
-        quantity: item.quantity,
-      })),
-      promo: quote.appliedCode,
-      subtotal: quote.subtotal,
-      discount: quote.discount,
-      shipping: quote.shipping,
-      total: quote.total,
+    const response = await fetch('/api/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: form.name,
+        email: form.email,
+        address: form.address,
+        city: form.city,
+        postalCode: form.postalCode,
+        lines: items.map((item) => ({ slug: item.slug, quantity: item.quantity })),
+        promoCode,
+        card: {
+          name: form.cardName,
+          number: form.cardNumber,
+          expiry: form.expiry,
+          cvc: form.cvc,
+        },
+      }),
+    })
+    const body: unknown = await response.json().catch(() => null)
+    if (!response.ok || !body || typeof body !== 'object' || !('id' in body)) {
+      const message =
+        body && typeof body === 'object' && 'error' in body && typeof body.error === 'string'
+          ? body.error
+          : 'Could not place the order.'
+      setError(message)
+      setPending(false)
+      return
     }
 
     placed.current = true
-    saveOrder(order)
     clear()
-    navigate(`/order/${order.id}`)
+    router.push(`/order/${String(body.id)}`)
   }
 
-  const ready = formIsValid(form) && items.length > 0
+  const ready = formIsValid(form) && items.length > 0 && !pending
 
   return (
     <section className="band">
@@ -110,6 +123,11 @@ export function CheckoutPage() {
       <p className="note">
         This is a fictional checkout. Nothing is charged, and your card number is not stored.
       </p>
+      {error && (
+        <p className="promo-message" role="alert">
+          {error}
+        </p>
+      )}
       <form className="split checkout" onSubmit={placeOrder}>
         <div className="fields">
           <fieldset>

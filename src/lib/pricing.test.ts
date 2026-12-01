@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clampDiscount, quote } from './pricing.ts'
+import { clampDiscount, quote } from './pricing'
 
 describe('quote', () => {
   it('returns zeros for an empty cart', () => {

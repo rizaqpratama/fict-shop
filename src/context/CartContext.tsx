@@ -1,3 +1,5 @@
+'use client'
+
 import {
   createContext,
   useContext,
@@ -6,9 +8,8 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { getProduct } from '../data/products.ts'
-import { quote } from '../lib/pricing.ts'
-import type { CartLine, PriceQuote, Product } from '../types.ts'
+import { getProduct } from '../data/products'
+import type { CartLine, PriceQuote, Product } from '../types'
 
 const CART_KEY = 'stillroom.cart'
 
@@ -33,6 +34,15 @@ type CartContextValue = {
   remove: (slug: string) => void
   setPromo: (code: string | null) => void
   clear: () => void
+}
+
+const emptyQuote: PriceQuote = {
+  subtotal: 0,
+  discount: 0,
+  shipping: 0,
+  total: 0,
+  appliedCode: null,
+  message: null,
 }
 
 const CartContext = createContext<CartContextValue | null>(null)
@@ -73,10 +83,39 @@ function loadCart(): StoredCart {
 export function CartProvider({ children }: { children: ReactNode }) {
   const [lines, setLines] = useState<CartLine[]>(() => loadCart().lines)
   const [promoCode, setPromoCode] = useState<string | null>(() => loadCart().promoCode)
+  const [priceQuote, setPriceQuote] = useState<PriceQuote>(emptyQuote)
 
   useEffect(() => {
     const payload: StoredCart = { lines, promoCode }
     localStorage.setItem(CART_KEY, JSON.stringify(payload))
+  }, [lines, promoCode])
+
+  useEffect(() => {
+    if (lines.length === 0) {
+      setPriceQuote(emptyQuote)
+      return
+    }
+
+    const controller = new AbortController()
+    fetch('/api/quote', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ lines, promoCode }),
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        const body: unknown = await response.json()
+        if (!response.ok || !body || typeof body !== 'object' || !('total' in body)) {
+          throw new Error('quote failed')
+        }
+        setPriceQuote(body as PriceQuote)
+      })
+      .catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === 'AbortError') return
+        setPriceQuote({ ...emptyQuote, message: 'The shop could not price this cart.' })
+      })
+
+    return () => controller.abort()
   }, [lines, promoCode])
 
   const value = useMemo<CartContextValue>(() => {
@@ -84,10 +123,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
       const product = getProduct(line.slug)
       return product ? [{ slug: line.slug, quantity: line.quantity, product }] : []
     })
-    const priceQuote = quote(
-      items.map((item) => ({ price: item.product.price, quantity: item.quantity })),
-      promoCode,
-    )
 
     return {
       items,
@@ -125,7 +160,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         setPromoCode(null)
       },
     }
-  }, [lines, promoCode])
+  }, [lines, promoCode, priceQuote])
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>
 }

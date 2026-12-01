@@ -1,6 +1,6 @@
 import { useState, type KeyboardEvent } from 'react'
-import { useCart } from '../context/CartContext.tsx'
-import { findPromo } from '../data/promos.ts'
+import { useCart } from '../context/CartContext'
+import { findPromo } from '../data/promos'
 
 export function PromoField() {
   const { promoCode, quote, setPromo } = useCart()

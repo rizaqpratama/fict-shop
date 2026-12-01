@@ -1,9 +1,11 @@
-import { Link } from 'react-router-dom'
-import { OrderSummary } from '../components/OrderSummary.tsx'
-import { PromoField } from '../components/PromoField.tsx'
-import { StillLife } from '../components/StillLife.tsx'
-import { useCart } from '../context/CartContext.tsx'
-import { formatMoney } from '../lib/pricing.ts'
+'use client'
+
+import Link from 'next/link'
+import { OrderSummary } from '../components/OrderSummary'
+import { PromoField } from '../components/PromoField'
+import { StillLife } from '../components/StillLife'
+import { useCart } from '../context/CartContext'
+import { formatMoney } from '../lib/pricing'
 
 export function CartPage() {
   const { items, quote, setQuantity, remove } = useCart()
@@ -13,7 +15,7 @@ export function CartPage() {
       <section className="band narrow">
         <h1>Your cart is empty.</h1>
         <p className="lede">The shelf is clear. The shop is still open.</p>
-        <Link className="button" to="/shop">
+        <Link className="button" href="/shop">
           Browse the shop
         </Link>
       </section>
@@ -27,12 +29,12 @@ export function CartPage() {
         <ul className="lines">
           {items.map((item) => (
             <li key={item.slug}>
-              <Link to={`/product/${item.slug}`} className="line-art">
+              <Link href={`/product/${item.slug}`} className="line-art">
                 <StillLife category={item.product.category} palette={item.product.palette} />
               </Link>
               <div className="line-body">
                 <h2>
-                  <Link to={`/product/${item.slug}`}>{item.product.name}</Link>
+                  <Link href={`/product/${item.slug}`}>{item.product.name}</Link>
                 </h2>
                 <p>{formatMoney(item.product.price)}</p>
                 <div className="line-actions">
@@ -65,7 +67,7 @@ export function CartPage() {
         <aside className="summary">
           <PromoField />
           <OrderSummary quote={quote} />
-          <Link className="button" to="/checkout">
+          <Link className="button" href="/checkout">
             Checkout
           </Link>
         </aside>

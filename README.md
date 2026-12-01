@@ -1,8 +1,8 @@
 # Stillroom
 
-Test app for a fictional store. Stillroom is not a real shop. The products, prices, and town of Port Merrow are made up. Checkout does not charge a card, and nothing is shipped.
+Test app for a fictional store, meant as a QA playground. Stillroom is not a real shop. The products, prices, and town of Port Merrow are made up. Checkout does not charge a card, and nothing is shipped.
 
-You can browse objects, add them to a cart, apply a promo code, and place an order that stays in this browser only.
+The shop UI and the JSON API run in one Next.js app. Prices and orders are decided by the API. The card number is checked and then discarded. Orders are written to `data/orders.json` on the server.
 
 ## Promo codes
 
@@ -19,4 +19,24 @@ npm install
 npm run dev
 ```
 
-Open the local URL Vite prints. `npm test` runs the pricing checks.
+Open the local URL Next prints. `npm test` checks pricing, checkout, and order storage.
+
+## API
+
+| Method | Path | What it does |
+| --- | --- | --- |
+| GET | `/api/products` | List the catalog |
+| GET | `/api/products/:slug` | One product, or 404 |
+| POST | `/api/quote` | Price `{ lines: [{ slug, quantity }], promoCode }` |
+| POST | `/api/orders` | Place a fictional order. Card fields are not stored |
+| GET | `/api/orders` | List stored orders |
+| GET | `/api/orders/:id` | One order, or 404 |
+| DELETE | `/api/orders` | Clear stored orders and return `{ deleted }` |
+
+Quote example:
+
+```bash
+curl -s -X POST http://localhost:3000/api/quote \
+  -H 'content-type: application/json' \
+  -d '{"lines":[{"slug":"ridge-bowl","quantity":1}],"promoCode":"STILL10"}'
+```

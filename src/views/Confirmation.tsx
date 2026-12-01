@@ -1,16 +1,43 @@
-import { Link, useParams } from 'react-router-dom'
-import { loadOrder } from '../lib/orders.ts'
-import { formatMoney } from '../lib/pricing.ts'
+'use client'
 
-export function ConfirmationPage() {
-  const { id = '' } = useParams()
-  const order = loadOrder(id)
+import { useEffect, useState } from 'react'
+import Link from 'next/link'
+import { formatMoney } from '../lib/pricing'
+import type { Order } from '../types'
+
+export function ConfirmationPage({ id }: { id: string }) {
+  const [order, setOrder] = useState<Order | null | undefined>(undefined)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    fetch(`/api/orders/${id}`, { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) {
+          setOrder(null)
+          return
+        }
+        setOrder((await response.json()) as Order)
+      })
+      .catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === 'AbortError') return
+        setOrder(null)
+      })
+    return () => controller.abort()
+  }, [id])
+
+  if (order === undefined) {
+    return (
+      <section className="band narrow">
+        <h1>Looking up the order…</h1>
+      </section>
+    )
+  }
 
   if (!order) {
     return (
       <section className="band narrow">
         <h1>We could not find that order.</h1>
-        <Link className="button" to="/shop">
+        <Link className="button" href="/shop">
           Back to the shop
         </Link>
       </section>
@@ -22,7 +49,7 @@ export function ConfirmationPage() {
       <p className="eyebrow">Order {order.id}</p>
       <h1>Thank you, {order.name}.</h1>
       <p className="lede">
-        This order is fictional. It lives only in this browser, and nothing was charged.
+        This order is fictional. It is stored by the shop API, and nothing was charged.
       </p>
       <p>
         Shipping to {order.address}, {order.city} {order.postalCode}.
@@ -56,7 +83,7 @@ export function ConfirmationPage() {
         </div>
       </dl>
       {order.promo && <p className="note">Promo {order.promo} applied.</p>}
-      <Link className="button" to="/shop">
+      <Link className="button" href="/shop">
         Continue browsing
       </Link>
     </section>

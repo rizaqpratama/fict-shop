@@ -1,12 +1,12 @@
-import { Link } from 'react-router-dom'
-import { formatMoney } from '../lib/pricing.ts'
-import type { Product } from '../types.ts'
-import { StillLife } from './StillLife.tsx'
+import Link from 'next/link'
+import { formatMoney } from '../lib/pricing'
+import type { Product } from '../types'
+import { StillLife } from './StillLife'
 
 export function ProductCard({ product }: { product: Product }) {
   return (
     <article className="product-card">
-      <Link to={`/product/${product.slug}`}>
+      <Link href={`/product/${product.slug}`}>
         <StillLife category={product.category} palette={product.palette} />
         <p className="category">{product.category}</p>
         <h3>{product.name}</h3>
